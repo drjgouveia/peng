@@ -19,26 +19,31 @@ export function CoverPage({ data }: { data: ReportData }) {
                 )}
             </div>
 
-            {/* Bottom metadata */}
+            {/* Bottom metadata - only filled fields */}
             <div className="border-t-2 border-black pt-6">
-                <div className="grid grid-cols-3 gap-4 text-sm">
-                    <div>
-                        <p className="text-gray-500 uppercase text-xs tracking-wider mb-1">Report Date</p>
-                        <p className="font-semibold">{project.reportDate || '-'}</p>
-                    </div>
-                    <div className="text-center">
-                        <p className="text-gray-500 uppercase text-xs tracking-wider mb-1">Version</p>
-                        <p className="font-semibold">{project.reportVersion}</p>
-                    </div>
-                    <div className="text-right">
-                        <p className="text-gray-500 uppercase text-xs tracking-wider mb-1">Assessment Period</p>
-                        <p className="font-semibold">
-                            {project.assessmentDateStart && project.assessmentDateEnd && project.assessmentDateStart !== project.assessmentDateEnd
-                                ? `${project.assessmentDateStart} - ${project.assessmentDateEnd}`
-                                : project.assessmentDateStart || project.assessmentDateEnd || '-'}
-                        </p>
-                    </div>
-                </div>
+                {(() => {
+                    const period = project.assessmentDateStart && project.assessmentDateEnd && project.assessmentDateStart !== project.assessmentDateEnd
+                        ? `${project.assessmentDateStart} - ${project.assessmentDateEnd}`
+                        : project.assessmentDateStart || project.assessmentDateEnd || '';
+                    const items: { label: string; value: string; align: string }[] = [];
+                    if (project.reportDate) items.push({ label: 'Report Date', value: project.reportDate, align: 'text-left' });
+                    if (project.showVersion && project.reportVersion) items.push({ label: 'Version', value: project.reportVersion, align: 'text-center' });
+                    if (period) items.push({ label: 'Assessment Period', value: period, align: 'text-right' });
+                    if (items.length === 0) return null;
+                    return (
+                        <div
+                            className="grid gap-4 text-sm"
+                            style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+                        >
+                            {items.map((item) => (
+                                <div key={item.label} className={item.align}>
+                                    <p className="text-gray-500 uppercase text-xs tracking-wider mb-1">{item.label}</p>
+                                    <p className="font-semibold">{item.value}</p>
+                                </div>
+                            ))}
+                        </div>
+                    );
+                })()}
             </div>
         </div>
     );

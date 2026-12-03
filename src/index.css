@@ -377,6 +377,28 @@ input[type="radio"] {
     }
 
     /* Prose resets for print */
+    /* Justify all body text in the report */
+    .report-document,
+    .report-document p,
+    .report-document li,
+    .report-document td,
+    .report-document th,
+    .report-document figcaption,
+    .report-document div {
+        text-align: justify;
+    }
+
+    /* Keep headings, captions labels, TOC lines and code blocks left-aligned */
+    .report-document h1,
+    .report-document h2,
+    .report-document h3,
+    .report-document h4,
+    .report-document h5,
+    .report-document pre,
+    .report-document code {
+        text-align: left;
+    }
+
     .report-document .prose {
         color: #000;
         max-width: none;

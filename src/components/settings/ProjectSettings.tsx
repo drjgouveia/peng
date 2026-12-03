@@ -11,7 +11,7 @@ import { generateExecutiveSummary } from '../../lib/llm';
 interface ProjectSettingsProps {
     project: Project;
     findings: Finding[];
-    onUpdate: (field: keyof Project, value: string) => void;
+    onUpdate: (field: keyof Project, value: string | boolean) => void;
     llmConfig: LlmConfig;
     onUpdateLlmConfig: (config: LlmConfig) => void;
 }
@@ -152,6 +152,15 @@ export default function ProjectSettings({ project, findings, onUpdate, llmConfig
                                     placeholder="e.g. 1.0"
                                     className="w-full bg-zinc-900/50 border border-zinc-800 rounded-lg px-4 py-3 text-zinc-200 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors placeholder-zinc-600"
                                 />
+                                <label className="mt-2 flex items-center gap-2 text-xs text-zinc-500 cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={project.showVersion}
+                                        onChange={(e) => onUpdate('showVersion', e.target.checked)}
+                                        className="accent-emerald-500"
+                                    />
+                                    Show version on report
+                                </label>
                             </div>
                             <div>
                                 {!multi && (

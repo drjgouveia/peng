@@ -16,6 +16,7 @@ const HTTP_METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OP
 
 // All optional properties (url removed - endpoints managed separately)
 const OPTIONAL_PROPERTIES = [
+    { key: 'severity', label: 'Risk Level', icon: Activity, desc: 'Risk level of the finding (Critical to Info)' },
     { key: 'status', label: 'Status', icon: CircleDot, desc: 'Current status of the finding' },
     { key: 'parameter', label: 'Parameter', icon: Tag, desc: 'Vulnerable request parameter name' },
     { key: 'affectedHost', label: 'Host', icon: Server, desc: 'IP address or hostname of the affected system' },
@@ -81,9 +82,7 @@ export default function FindingTitle({ finding, targets, onUpdate, onOpenCvssCal
             if (finding[prop.key]) next.add(prop.key);
         }
         setVisibleProps(next);
-    }, [finding.id]);
-
-    // Close method dropdown when clicking outside
+    }, [finding.id]);    // Close method dropdown when clicking outside
     useEffect(() => {
         function handleClick(e: MouseEvent) {
             if (methodDropdownRef.current && !methodDropdownRef.current.contains(e.target as Node)) {
@@ -95,7 +94,9 @@ export default function FindingTitle({ finding, targets, onUpdate, onOpenCvssCal
     }, [methodDropdownIndex]);
 
     const currentStatus = STATUS_OPTIONS.find((s) => s.value === finding.status) ?? STATUS_OPTIONS[0];
-    const hiddenProps = OPTIONAL_PROPERTIES.filter((p) => !visibleProps.has(p.key));
+    // Show a property if the user added it, or if it has a value (status is strictly opt-in)
+    const displayedProps = OPTIONAL_PROPERTIES.filter((p) => visibleProps.has(p.key) || (p.key !== 'status' && !!finding[p.key]));
+    const hiddenProps = OPTIONAL_PROPERTIES.filter((p) => !displayedProps.includes(p));
 
     // Initialize visibleProps with status if it has a value (non-default)
     // Actually status is always 'Open' by default, so don't auto-show it
@@ -143,36 +144,6 @@ export default function FindingTitle({ finding, targets, onUpdate, onOpenCvssCal
 
             {/* Property Table */}
             <div className="mt-3 print:hidden space-y-0">
-
-                {/* Severity - always visible */}
-                <div className="flex items-center group min-h-[34px] -mx-2 rounded-md hover:bg-zinc-800/40 transition-colors">
-                    <div className="flex items-center gap-1.5 text-xs text-zinc-500 w-28 px-2 shrink-0">
-                        <Activity className="w-3.5 h-3.5" /><span>Risk Level</span>
-                    </div>
-                    <div className="relative" ref={sevDropdown.ref}>
-                        <button onClick={() => sevDropdown.setOpen(!sevDropdown.open)}
-                            className={`flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded transition-colors hover:bg-zinc-700/50 ${SEVERITY_COLORS[finding.severity].text}`}>
-                            <span className={`w-2 h-2 rounded-sm ${SEVERITY_COLORS[finding.severity].dot}`} />
-                            {finding.severity}
-                        </button>
-                        {sevDropdown.open && (
-                            <div className="absolute top-full left-0 mt-1 z-50 bg-zinc-900 border border-zinc-800 rounded-lg shadow-2xl py-1 min-w-[150px]">
-                                <div className="px-2.5 py-1.5 text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Select severity</div>
-                                {SEVERITIES.map((s) => (
-                                    <button key={s} onClick={() => { onUpdate('severity', s); sevDropdown.setOpen(false); }}
-                                        className={`w-full flex items-center gap-2 text-left text-xs px-2.5 py-1.5 transition-colors rounded-sm mx-0.5 ${s === finding.severity ? 'bg-zinc-800' : 'hover:bg-zinc-800/60'}`}
-                                        style={{ width: 'calc(100% - 4px)' }}>
-                                        <span className={`w-2 h-2 rounded-sm ${SEVERITY_COLORS[s].dot}`} />
-                                        <span className={`font-medium ${SEVERITY_COLORS[s].text}`}>{s}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                    {finding.cvss && getCvssLabel(finding.cvss) && getCvssLabel(finding.cvss) !== finding.severity && (
-                        <span className="text-[10px] text-amber-400/80 ml-1">⚠ CVSS suggests {getCvssLabel(finding.cvss)}</span>
-                    )}
-                </div>
 
                 {/* Target (multi-target projects) */}
                 {targets && targets.length > 0 && (
@@ -250,8 +221,42 @@ export default function FindingTitle({ finding, targets, onUpdate, onOpenCvssCal
                 )}
 
                 {/* Optional properties - only shown when added */}
-                {OPTIONAL_PROPERTIES.filter((p) => visibleProps.has(p.key)).map((prop) => {
+                {displayedProps.map((prop) => {
                     const Icon = prop.icon;
+
+                    if (prop.key === 'severity') {
+                        return (
+                            <div key={prop.key} className="flex items-center group min-h-[34px] -mx-2 rounded-md hover:bg-zinc-800/40 transition-colors">
+                                <div className="flex items-center gap-1.5 text-xs text-zinc-500 w-28 px-2 shrink-0">
+                                    <Icon className="w-3.5 h-3.5" /><span>{prop.label}</span>
+                                </div>
+                                <div className="relative" ref={sevDropdown.ref}>
+                                    <button onClick={() => sevDropdown.setOpen(!sevDropdown.open)}
+                                        className={`flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded transition-colors hover:bg-zinc-700/50 ${finding.severity ? SEVERITY_COLORS[finding.severity].text : 'text-zinc-600'}`}>
+                                        {finding.severity && <span className={`w-2 h-2 rounded-sm ${SEVERITY_COLORS[finding.severity].dot}`} />}
+                                        {finding.severity || 'Select risk level'}
+                                    </button>
+                                    {sevDropdown.open && (
+                                        <div className="absolute top-full left-0 mt-1 z-50 bg-zinc-900 border border-zinc-800 rounded-lg shadow-2xl py-1 min-w-[150px]">
+                                            <div className="px-2.5 py-1.5 text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Select severity</div>
+                                            {SEVERITIES.map((s) => (
+                                                <button key={s} onClick={() => { onUpdate('severity', s); sevDropdown.setOpen(false); }}
+                                                    className={`w-full flex items-center gap-2 text-left text-xs px-2.5 py-1.5 transition-colors rounded-sm mx-0.5 ${s === finding.severity ? 'bg-zinc-800' : 'hover:bg-zinc-800/60'}`}
+                                                    style={{ width: 'calc(100% - 4px)' }}>
+                                                    <span className={`w-2 h-2 rounded-sm ${SEVERITY_COLORS[s].dot}`} />
+                                                    <span className={`font-medium ${SEVERITY_COLORS[s].text}`}>{s}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                {finding.cvss && getCvssLabel(finding.cvss) && getCvssLabel(finding.cvss) !== finding.severity && (
+                                    <span className="text-[10px] text-amber-400/80 ml-1">⚠ CVSS suggests {getCvssLabel(finding.cvss)}</span>
+                                )}
+                                <button onClick={() => removeProperty(prop.key)} className="p-1 text-zinc-600 hover:text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity mr-1" title="Remove">×</button>
+                            </div>
+                        );
+                    }
 
                     if (prop.key === 'cvss') {
                         return (
@@ -370,27 +375,6 @@ export default function FindingTitle({ finding, targets, onUpdate, onOpenCvssCal
                         )}
                     </div>
                 )}
-            </div>
-
-            {/* Print metadata table - only filled fields */}
-            <div className="hidden print:block mt-4 border-b-2 border-black pb-4">
-                <table className="text-sm w-full">
-                    <tbody>
-                        <tr><td className="font-bold pr-4 py-0.5 w-32">Severity</td><td className="uppercase">{finding.severity}</td></tr>
-                        <tr><td className="font-bold pr-4 py-0.5">Status</td><td>{finding.status}</td></tr>
-                        {finding.endpoints.length > 0 && finding.endpoints.map((ep, i) => (
-                            <tr key={ep.id}><td className="font-bold pr-4 py-0.5">{i === 0 ? 'Endpoint' : ''}</td><td className="break-all font-mono">{ep.method && <span className="font-bold mr-1">{ep.method}</span>}{ep.url}</td></tr>
-                        ))}
-                        {finding.parameter && <tr><td className="font-bold pr-4 py-0.5">Parameter</td><td>{finding.parameter}</td></tr>}
-                        {finding.affectedHost && <tr><td className="font-bold pr-4 py-0.5">Host</td><td>{finding.affectedHost}</td></tr>}
-                        {finding.port && <tr><td className="font-bold pr-4 py-0.5">Port</td><td>{finding.port}</td></tr>}
-                        {finding.cve && <tr><td className="font-bold pr-4 py-0.5">CVE</td><td>{finding.cve}</td></tr>}
-                        {finding.cwe && <tr><td className="font-bold pr-4 py-0.5">CWE</td><td>{finding.cwe}</td></tr>}
-                        {finding.cvss && <tr><td className="font-bold pr-4 py-0.5">CVSS</td><td>{finding.cvss}</td></tr>}
-                        {finding.cvssVector && <tr><td className="font-bold pr-4 py-0.5">CVSS Vector</td><td className="break-all font-mono text-xs">{finding.cvssVector}</td></tr>}
-                        {finding.references && <tr><td className="font-bold pr-4 py-0.5">References</td><td className="break-all">{finding.references}</td></tr>}
-                    </tbody>
-                </table>
             </div>
         </div>
     );

@@ -35,8 +35,9 @@ export interface Project {
     assessorName: string;
     assessmentDateStart: string;
     assessmentDateEnd: string;
-    reportDate: string;
+    reportDate: string; // '' = hidden from the report
     reportVersion: string;
+    showVersion: boolean; // toggle version visibility on the report cover
     testType: string; // '' = not specified
     targetType: ProjectTargetType; // single-target = one target; multi-target = findings grouped per target
     scope: string;
@@ -65,7 +66,7 @@ export interface Finding {
     id: string;
     projectId: string;
     title: string;
-    severity: Severity;
+    severity: Severity | ''; // '' = risk level not set yet (optional)
     status: FindingStatus;
     targetId: string; // id of the in-scope ScopeItem (target) this finding belongs to ('' when single-target/unassigned)
     // Metadata properties
@@ -109,6 +110,7 @@ export function createDefaultProject(name: string): Project {
         assessmentDateEnd: '',
         reportDate: now.split('T')[0],
         reportVersion: '1.0',
+        showVersion: true,
         testType: '',
         targetType: 'single-target',
         scope: '',
@@ -139,7 +141,7 @@ export function createDefaultFinding(projectId: string): Finding {
         id: crypto.randomUUID(),
         projectId,
         title: '',
-        severity: 'Medium',
+        severity: '',
         status: 'Open',
         targetId: '',
         endpoints: [],

@@ -22,7 +22,7 @@ export interface ReportTemplate {
 }
 
 export function buildReportData(project: Project, findings: Finding[]): ReportData {
-    const severityOrder: Record<Severity, number> = { Critical: 0, High: 1, Medium: 2, Low: 3, Info: 4 };
+    const severityOrder: Record<Severity | '', number> = { Critical: 0, High: 1, Medium: 2, Low: 3, Info: 4, '': 5 };
 
     // Sort by severity, exclude notes from output
     const sorted = [...findings].sort((a, b) => severityOrder[a.severity] - severityOrder[b.severity]);
@@ -33,7 +33,7 @@ export function buildReportData(project: Project, findings: Finding[]): ReportDa
         byStatus: { Open: 0, Fixed: 0, 'Accepted Risk': 0 },
     };
     for (const f of sorted) {
-        stats.bySeverity[f.severity]++;
+        if (f.severity) stats.bySeverity[f.severity]++;
         stats.byStatus[f.status]++;
     }
 

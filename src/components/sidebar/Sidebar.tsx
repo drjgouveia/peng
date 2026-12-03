@@ -64,7 +64,7 @@ export default function Sidebar({
 
     // Apply sort
     const sorted = [...filtered].sort((a, b) => {
-        if (sortMode === 'severity') return SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity];
+        if (sortMode === 'severity') return (SEVERITY_ORDER[a.severity] ?? 99) - (SEVERITY_ORDER[b.severity] ?? 99);
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 

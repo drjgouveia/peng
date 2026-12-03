@@ -80,7 +80,10 @@ export function FindingSummary({ data }: { data: ReportData }) {
     );
 }
 
-function SeverityBadge({ severity }: { severity: Severity }) {
+function SeverityBadge({ severity }: { severity: Severity | '' }) {
+    if (!severity) {
+        return <span className="text-xs text-gray-400">—</span>;
+    }
     return (
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase whitespace-nowrap">
             <span className="w-2.5 h-2.5 rounded-sm inline-block" style={{ backgroundColor: SEV_COLORS[severity] }} />

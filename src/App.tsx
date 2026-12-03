@@ -150,7 +150,7 @@ const handleUpdateFinding = (field: keyof Finding, value: string | Endpoint[] | 
     setSearchTerm('');
   };
 
-  const handleUpdateProject = (field: keyof Project, value: string) => {
+  const handleUpdateProject = (field: keyof Project, value: string | boolean) => {
     if (!activeProject) return;
     const updated = { ...activeProject, [field]: value };
     updateProject(updated);

@@ -46,23 +46,22 @@ export function FindingDetail({ finding, index, number, groupNumber, groupTitle,
                         <span className="text-gray-400 mr-2">{findingNumber}</span>
                         {f.title || 'Untitled Finding'}
                     </h3>
-                    <span className={`text-sm font-bold uppercase px-3 py-1 rounded ${f.severity === 'Critical' ? 'bg-red-100 text-red-700' :
+                    {f.severity && <span className={`text-sm font-bold uppercase px-3 py-1 rounded ${f.severity === 'Critical' ? 'bg-red-100 text-red-700' :
                         f.severity === 'High' ? 'bg-orange-100 text-orange-700' :
                             f.severity === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
                                 f.severity === 'Low' ? 'bg-blue-100 text-blue-700' :
                                     'bg-gray-100 text-gray-600'
                         }`}>
                         {f.severity}
-                    </span>
+                    </span>}
                 </div>
             </div>
 
             {/* Metadata Table */}
             <table className="text-sm w-full mb-8 border-collapse">
                 <tbody>
-                    <MetaRow label="Severity" value={f.severity} />
+                    {f.severity && <MetaRow label="Severity" value={f.severity} />}
                     {f.cvss && <MetaRow label="CVSS Score" value={f.cvss} />}
-                    {f.cvssVector && <MetaRow label="CVSS Vector" value={f.cvssVector} />}
                     {f.cve && <MetaRow label="CVE" value={f.cve} />}
                     {f.cwe && <MetaRow label="CWE" value={f.cwe} />}
                     {f.endpoints.length > 0 && f.endpoints.map((ep, i) => (
@@ -108,7 +107,7 @@ function MetaRow({ label, value }: { label: string; value: string }) {
     return (
         <tr className="border-b border-gray-100">
             <td className="py-1.5 pr-6 font-semibold text-gray-600 w-40">{label}</td>
-            <td className="py-1.5 break-all">{value}</td>
+            <td className="py-1.5 break-words text-left">{value}</td>
         </tr>
     );
 }

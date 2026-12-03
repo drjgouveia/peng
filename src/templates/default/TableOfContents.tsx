@@ -36,9 +36,16 @@ export function TableOfContents({ data }: { data: ReportData }) {
                             {g.findings.map((f, i) => (
                                 <div key={f.id} className="flex items-baseline gap-3 pl-12">
                                     <span className="text-sm text-gray-500 shrink-0 w-12">{`4.${g.section}.${i + 1}`}</span>
-                                    <span className="w-2.5 h-2.5 rounded-sm shrink-0 relative top-[-1px]" style={{ backgroundColor: SEVERITY_COLOR[f.severity] }} />
-                                    <span className="flex-1 text-sm">{f.title || 'Untitled Finding'}</span>
-                                    <span className="text-xs text-gray-400 uppercase font-semibold">{f.severity}</span>
+                                    {f.severity && (
+                                        <>
+                                            <span className="w-2.5 h-2.5 rounded-sm shrink-0 relative top-[-1px]" style={{ backgroundColor: SEVERITY_COLOR[f.severity] }} />
+                                            <span className="flex-1 text-sm">{f.title || 'Untitled Finding'}</span>
+                                            <span className="text-xs text-gray-400 uppercase font-semibold">{f.severity}</span>
+                                        </>
+                                    )}
+                                    {!f.severity && (
+                                        <span className="flex-1 text-sm">{f.title || 'Untitled Finding'}</span>
+                                    )}
                                 </div>
                             ))}
                         </div>
@@ -47,9 +54,16 @@ export function TableOfContents({ data }: { data: ReportData }) {
                     data.findings.map((f, i) => (
                         <div key={f.id} className="flex items-baseline gap-3 pl-8">
                             <span className="text-sm text-gray-500 shrink-0 w-12">{`4.${i + 1}`}</span>
-                            <span className="w-2.5 h-2.5 rounded-sm shrink-0 relative top-[-1px]" style={{ backgroundColor: SEVERITY_COLOR[f.severity] }} />
-                            <span className="flex-1 text-sm">{f.title || 'Untitled Finding'}</span>
-                            <span className="text-xs text-gray-400 uppercase font-semibold">{f.severity}</span>
+                            {f.severity && (
+                                <>
+                                    <span className="w-2.5 h-2.5 rounded-sm shrink-0 relative top-[-1px]" style={{ backgroundColor: SEVERITY_COLOR[f.severity] }} />
+                                    <span className="flex-1 text-sm">{f.title || 'Untitled Finding'}</span>
+                                    <span className="text-xs text-gray-400 uppercase font-semibold">{f.severity}</span>
+                                </>
+                            )}
+                            {!f.severity && (
+                                <span className="flex-1 text-sm">{f.title || 'Untitled Finding'}</span>
+                            )}
                         </div>
                     ))
                 )}

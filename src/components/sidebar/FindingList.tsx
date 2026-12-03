@@ -93,11 +93,13 @@ export default function FindingList({
                         )}
                     </div>
                     <div className="flex items-center gap-2">
-                        <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${SEVERITY_COLORS[f.severity].bg} ${SEVERITY_COLORS[f.severity].text}`}
-                        >
-                            {f.severity}
-                        </span>
+                        {f.severity && (
+                            <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider ${SEVERITY_COLORS[f.severity].bg} ${SEVERITY_COLORS[f.severity].text}`}
+                            >
+                                {f.severity}
+                            </span>
+                        )}
                         <span
                             className={`text-[10px] font-medium px-2 py-0.5 rounded ${STATUS_STYLE[f.status] || STATUS_STYLE['Open']}`}
                         >
